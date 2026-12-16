@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>部員情報入力</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>s
+    body { font-family: sans-serif; padding: 20px; max-width: 480px; margin: 0 auto; }
+    label { display: block; margin-top: 14px; font-weight: bold; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; font-size: 16px; }
+    button { margin-top: 20px; background: #06c755; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>部員情報フォーム</h2>
+  <p id="lineUser">LINE情報を読み込み中...</p>
+  <form id="infoForm">
+    <label>学年
+      <select id="grade" required>
+        <option value="">選択してください</option>
+        <option value="1年">1年</option>
+        <option value="2年">2年</option>
+        <option value="3年">3年</option>
+        <option value="4年">4年</option>
+      </select>
+    </label>
+    <label>本名（フルネーム）
+      <input type="text" id="realName" required placeholder="例：山田 太郎" />
+    </label>
+    <label>学部
+      <input type="text" id="faculty" required placeholder="例：法学部" />
+    </label>
+    <label>学科
+      <input type="text" id="department" required placeholder="例：法律学科" />
+    </label>
+    <label>入試方法
+      <select id="examType" required>
+        <option value="">選択してください</option>
+        <option value="一般選抜">一般選抜</option>
+        <option value="学校推薦型選抜">学校推薦型選抜</option>
+        <option value="総合型選抜">総合型選抜</option>
+        <option value="その他">その他</option>
+      </select>
+    </label>
+    <button type="submit" id="submitBtn" disabled>送信する</button>
+  </form>
+  <p id="status"></p>
+
+  <script>
+    const LIFF_ID = "YOUR_LIFF_ID";
+    const GAS_URL = "YOUR_GAS_WEB_APP_URL";
+    let displayName = "";
+
+    async function main() {
+      await liff.init({ liffId: LIFF_ID });
+      if (!liff.isLoggedIn()) {
+        liff.login();
+        return;
+      }
+      const profile = await liff.getProfile();
+      displayName = profile.displayName || "";
+      document.getElementById("lineUser").textContent =
+        "LINE表示名：" + displayName;
+      document.getElementById("submitBtn").disabled = false;
+    }
+
+    document.getElementById("infoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "送信中...";
+
+      const payload = {
+        displayName: displayName,
+        grade: document.getElementById("grade").value,
+        realName: document.getElementById("realName").value.trim(),
+        faculty: document.getElementById("faculty").value.trim(),
+        department: document.getElementById("department").value.trim(),
+        examType: document.getElementById("examType").value
+      };
+
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(payload)
+        });
+        document.getElementById("status").textContent = "送信が完了しました。画面を閉じてください。";
+        document.getElementById("infoForm").reset();
+      } catch (err) {
+        document.getElementById("status").textContent = "送信に失敗しました。時間をおいて再度お試しください。";
+        btn.disabled = false;
+      } finally {
+        btn.textContent = "送信する";
+      }
+    });
+
+    main();
+  </script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>部員情報入力</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 480px; margin: 0 auto; }
+    label { display: block; margin-top: 14px; font-weight: bold; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; font-size: 16px; }
+    button { margin-top: 20px; background: #06c755; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>部員情報フォーム</h2>
+  <p id="lineUser">LINE情報を読み込み中...</p>
+  <form id="infoForm">
+    <label>学年
+      <select id="grade" required>
+        <option value="">選択してください</option>
+        <option value="1年">1年</option>
+        <option value="2年">2年</option>
+        <option value="3年">3年</option>
+        <option value="4年">4年</option>
+      </select>
+    </label>
+    <label>本名（フルネーム）
+      <input type="text" id="realName" required placeholder="例：山田 太郎" />
+    </label>
+    <label>学部
+      <input type="text" id="faculty" required placeholder="例：法学部" />
+    </label>
+    <label>学科
+      <input type="text" id="department" required placeholder="例：法律学科" />
+    </label>
+    <label>入試方法
+      <select id="examType" required>
+        <option value="">選択してください</option>
+        <option value="一般選抜">一般選抜</option>
+        <option value="学校推薦型選抜">学校推薦型選抜</option>
+        <option value="総合型選抜">総合型選抜</option>
+        <option value="その他">その他</option>
+      </select>
+    </label>
+    <button type="submit" id="submitBtn" disabled>送信する</button>
+  </form>
+  <p id="status"></p>
+
+  <script>
+    const LIFF_ID = "2013230872-w3sHNDWj";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwPwPw86wXfuYb_tnkMZNALirUJiLQifle8-8nqtaN3oBb-pCV8ZCROlXTj18Cc6f9FbA/exec";
+    let displayName = "";
+
+    async function main() {
+      await liff.init({ liffId: LIFF_ID });
+      if (!liff.isLoggedIn()) {
+        liff.login();
+        return;
+      }
+      const profile = await liff.getProfile();
+      displayName = profile.displayName || "";
+      document.getElementById("lineUser").textContent =
+        "LINE表示名：" + displayName;
+      document.getElementById("submitBtn").disabled = false;
+    }
+
+    document.getElementById("infoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "送信中...";
+
+      const payload = {
+        displayName: displayName,
+        grade: document.getElementById("grade").value,
+        realName: document.getElementById("realName").value.trim(),
+        faculty: document.getElementById("faculty").value.trim(),
+        department: document.getElementById("department").value.trim(),
+        examType: document.getElementById("examType").value
+      };
+
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(payload)
+        });
+        document.getElementById("status").textContent = "送信が完了しました。画面を閉じてください。";
+        document.getElementById("infoForm").reset();
+      } catch (err) {
+        document.getElementById("status").textContent = "送信に失敗しました。時間をおいて再度お試しください。";
+        btn.disabled = false;
+      } finally {
+        btn.textContent = "送信する";
+      }
+    });
+
+    main();
+  </script>
+
+</body>
+</html>
+
